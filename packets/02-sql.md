@@ -17,6 +17,13 @@
 - [ ] 2. **`GET /api/vacancies/stats`** — агрегат через `prisma.$queryRaw`: `{ total, remoteShare, byCompany: [{ company, count, avgSalaryFrom }] }`. Типизировать результат (`$queryRaw<Row[]>`, не `any`).
 - [ ] 3. **`GET /api/vacancies/:id/similar`** — 3 вакансии той же компании с близкой зарплатой (`ABS(salary_from - $1) < 30000`), одним запросом.
 - [ ] 4. Разобрать, во что Prisma превращает `findMany` с `include`: включить `DEBUG=prisma:query` и посмотреть SQL.
+- [ ] 5. **Эксперимент: инъекция (15 мин).** Сделай заведомо плохой вариант `/stats` с `$queryRawUnsafe`
+  и склейкой строки (`... WHERE company = '${company}'`). Попробуй сломать его запросом
+  `?company=' OR 1=1 --`. Убедись, что вернулось всё. Перепиши на `Prisma.sql` с `${company}`
+  и проверь, что инъекция больше не проходит. В PR это не коммить — пришли вывод в чат.
+
+> Подсказка к п.2: `count(*)` в PostgreSQL — это `bigint`, а `avg(int)` — `numeric`. Подумай,
+> что каждый из них станет в JSON после `JSON.stringify` и где это рванёт.
 
 ## Критерии приёмки
 
